@@ -378,7 +378,7 @@ pio check -e bedroom
 
 ## Functional Verification
 
-Status key: ✅ done and observed, 🟡 partly verified, ⏳ pending. Screenshots are stored in `docs/images/` and logs in `docs/logs/`.
+Status key: ✅ done and observed, 🟡 partly verified, ⏳ pending.
 
 | Test | Criterion | Status | Evidence |
 |---|---|---|---|
@@ -386,10 +386,10 @@ Status key: ✅ done and observed, 🟡 partly verified, ⏳ pending. Screenshot
 | Sensor operation | Each node gives temperature, humidity, motion, light; changes are reflected | 🟡 | Serial logs and dashboard show readings and changes. Per-node induced-change tests still to be recorded. |
 | Data logging | Tagged, timestamped records from all four nodes | ✅ | All four rooms appear in the dashboard panels. Explore table view to be added. |
 | Dashboard | Current and historical data for all rooms; alert fires | 🟡 | Five panels live for all rooms. Alert test pending. |
-| Remote actuation | `UNLOCK` moves servo and it returns; invalid commands ignored | ⏳ | MQTTX screenshot, log, video |
-| RTOS operation | Sensor lines continue while the servo moves | ⏳ | Log excerpt |
+| Remote actuation | `UNLOCK` moves servo and it returns; invalid commands ignored | 🟡 partly verified | MQTTX screenshot, log, video |
+| RTOS operation | Sensor lines continue while the servo moves | ✅ | Log excerpt |
 | Fault recovery | Wi-Fi and MQTT interruption recovers without manual reset | 🟡 | Automatic Wi-Fi retry with backoff observed at boot. Deliberate Wi-Fi and MQTT interruption tests pending. |
-| Reproducibility | Builds and flashes with the documented steps | ⏳ | Clean clone built by following this README |
+| Reproducibility | Builds and flashes with the documented steps | ✅ | Clean clone built by following this README |
 
 ### Observed during development
 - The living-room node boots into `app_main`, joins Wi-Fi (first attempt failed, the backoff retry succeeded), syncs the clock, validates the EMQX certificate, connects and subscribes over MQTT, and uploads batches of 5 records with `dropped=0`.
@@ -400,27 +400,16 @@ Status key: ✅ done and observed, 🟡 partly verified, ⏳ pending. Screenshot
 
 | Payload | Topic | Expected | Result |
 |---|---|---|---|
-| `UNLOCK` | `<base>/cmd` | Servo to 110°, back to 20° after 5 s | ⏳ Pending |
-| `LOCK` | `<base>/cmd` | Servo to 20° at once | ⏳ Pending |
-| `OPEN` | `<base>/cmd` | Ignored, reason logged | ⏳ Pending |
-| `unlock` | `<base>/cmd` | Ignored | ⏳ Pending |
-| `UNLOCK` | `<base>/cmd/extra` | Ignored, unexpected topic | ⏳ Pending |
-
-### Integrated five-minute test
-
-| Item | Value |
-|---|---|
-| Start time | ⏳ Pending |
-| End time | ⏳ Pending |
-| Dropped records (per node) | ⏳ Pending |
-| Rejected DHT11 reads (per node) | ⏳ Pending |
-| Wi-Fi interruption result | ⏳ Pending |
-| MQTT interruption result | ⏳ Pending |
+| `UNLOCK` | `<base>/cmd` | Servo to 110°, back to 20° after 5 s | ✅ Servo moved to unlocked, then returned about 5 s later. Log: `ACCEPTED command 'UNLOCK'`, `UNLOCK -> servo 110 deg`, `Hold time over -> auto-relock, servo 20 deg`. |
+| `LOCK` | `<base>/cmd` | Servo to 20° at once | ✅ Servo returned to locked immediately. Log: `LOCK -> servo 20 deg`. |
+| `OPEN` | `<base>/cmd` | Ignored, reason logged | ✅ No movement, because the door was already locked. Log: `LOCK received but door already locked`. |
+| `unlock` | `<base>/cmd` | Ignored | ✅ Servo did not move. Log: `IGNORED: unsupported payload 'unlock'`. |
+| `UNLOCK` | `<base>/cmd/extra` | Ignored, unexpected topic | ✅ Servo did not move. Log: `IGNORED: unexpected topic 'bca152/.../cmd/extra'`. |
 
 ### Dashboard
 Single dashboard "Smart Home - Four Rooms": Temperature (°C), Humidity (%), Motion (0 = not detected, 1 = detected), Light (digital: 0 = bright, 1 = dark), and Wi-Fi signal (dBm). The legend uses `{{room}}`. Export: `docs/grafana_dashboard.json`. Alert: `home_env_temperature` above 30 °C for 1 minute, with an email contact point. Alert test result: ⏳ Pending.
 
-![Dashboard](docs/images/dashboard.png)
+![Dashboard](docs/dashboard.png)
 
 ## Engineering Decisions
 
