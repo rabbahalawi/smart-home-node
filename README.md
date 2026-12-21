@@ -260,10 +260,7 @@ smart-home-node/
 ├── .gitignore
 ├── README.md
 ├── docs/
-│   ├── grafana_dashboard.json   dashboard export
-│   ├── images/                  dashboard, MQTTX, and hardware photos
-│   ├── logs/                    serial logs and analysis output
-│   └── wiring/                  wiring diagrams
+│   ├── dashboard.png   dashboard 
 └── src/
     ├── CMakeLists.txt      source list and required components
     ├── app_config.h        pins, timings, node identity
